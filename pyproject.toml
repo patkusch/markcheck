@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "markcheck"
 version = "0.1.0"
 description = "Find AI labels in your files and explain in plain English what they do and don't prove."
+keywords = ["ai-generated-content", "c2pa", "provenance", "offline"]
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"

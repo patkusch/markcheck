@@ -181,3 +181,13 @@ def test_an_empty_name_is_refused_instead_of_checking_the_current_folder(capsys)
     out, err = capsys.readouterr()
     assert "the file or folder name is empty" in err
     assert out == ""
+
+
+def test_a_damaged_picture_gives_no_python_warnings(tmp_path, capsys):
+    import warnings
+    bad = tmp_path / "bad.tif"
+    bad.write_bytes(b"II*\x00garbage")
+    with warnings.catch_warnings(record=True) as seen:
+        warnings.simplefilter("always")
+        main([str(bad)])
+    assert [str(w.message) for w in seen] == []

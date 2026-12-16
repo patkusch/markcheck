@@ -14,6 +14,7 @@ here and turned into an "error" Finding.
 from __future__ import annotations
 
 import importlib
+import warnings
 from pathlib import Path
 
 from ..findings import Finding
@@ -32,7 +33,10 @@ def run_all(path: Path, data: bytes, kind: str, options: dict | None = None) -> 
             out.append(Finding(modname, modname, "error", f"Could not load this check: {exc}"))
             continue
         try:
-            out.extend(mod.check(path, data, kind, options))
+            # Libraries warn about damaged files on stderr ("Corrupt EXIF data"); the report already says so in words.
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                out.extend(mod.check(path, data, kind, options))
         except Exception as exc:
             out.append(Finding(getattr(mod, "NAME", modname), getattr(mod, "LABEL", modname), "error",
                                f"This check failed on this file: {type(exc).__name__}: {exc}"))

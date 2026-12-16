@@ -78,9 +78,21 @@ def read_input(args, stdin=None) -> tuple[str | None, str | None, str | None]:
     elif args.text == "-" or (args.text is None and stdin is not None and not stdin.isatty()):
         if stdin is None:
             return None, "no text was given.", None
-        text = stdin.read(MAX_BYTES + 1)
-        if len(text) > MAX_BYTES:
-            text, note = text[:MAX_BYTES], CUT_NOTE
+        buf = getattr(stdin, "buffer", None)
+        if buf is not None:  # a real pipe: read the bytes and decode them as a file is decoded
+            raw = buf.read(MAX_BYTES + 1)
+            cut = len(raw) > MAX_BYTES
+            try:
+                text = _decode(raw[:MAX_BYTES], cut)
+            except UnicodeDecodeError:
+                text = None
+            if text is None or "\0" in text:
+                return None, "could not read the piped text: it is not plain text saved as UTF-8 (or UTF-16 with its start marker).", None
+            note = CUT_NOTE if cut else None
+        else:
+            text = stdin.read(MAX_BYTES + 1)
+            if len(text) > MAX_BYTES:
+                text, note = text[:MAX_BYTES], CUT_NOTE
     elif args.text is None:
         return None, "no text was given. Pass the text, use --file, or pipe it in with '-'.", None
     else:

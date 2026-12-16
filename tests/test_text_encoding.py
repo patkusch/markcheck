@@ -33,3 +33,21 @@ def test_utf16_file_with_hidden_label_is_found(tmp_path):
     p.write_bytes((WORDS + label).encode("utf-16"))
     f = next(x for x in check_file(p).findings if x.detector == "text_label")
     assert f.status == "found"
+
+
+def test_piped_text_is_read_like_a_file():
+    import argparse
+    import io
+    from markcheck.textcheck.cli import read_input
+
+    class Pipe:
+        def __init__(self, raw):
+            self.buffer = io.BytesIO(raw)
+
+        def isatty(self):
+            return False
+
+    args = argparse.Namespace(file=None, text="-")
+    assert read_input(args, Pipe("hi there".encode("utf-16")))[0] == "hi there"
+    text, problem, _ = read_input(args, Pipe(b"a\x00b"))
+    assert text is None and "not plain text" in problem

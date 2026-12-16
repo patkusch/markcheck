@@ -14,6 +14,7 @@
 - Every measuring run is kept in `docs/results/`.
 - The text scorer can use half precision, so bigger model pairs fit in a laptop's memory.
 - An empty file name, often an unset variable in a script, made markcheck check the whole current folder. It is now refused with exit code 2.
+- Text piped in with `-` was not read the way a file is: UTF-16 text came through full of zero characters and was checked as it was. Piped text is now decoded like a file, and anything that is not plain text is refused.
 
 ## 0.1.0
 

@@ -154,7 +154,8 @@ def main(argv: list[str] | None = None) -> int:
     reports: list[FileReport] = []
     problems: list[dict] = []
 
-    bad_target = _target_problem(target)
+    # An empty name (often an unset variable in a script) would otherwise mean "this folder".
+    bad_target = "the file or folder name is empty." if not args.target.strip() else _target_problem(target)
     if bad_target:
         print(f"markcheck: {bad_target}", file=sys.stderr)
         problems.append({"path": str(target), "problem": bad_target})

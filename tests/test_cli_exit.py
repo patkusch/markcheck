@@ -174,3 +174,10 @@ def test_not_media_files_are_fine(tmp_path, capsys):
     (tmp_path / "x.docx").write_bytes(b"PK\x03\x04" + os.urandom(100))
     code = main([str(tmp_path)])
     assert code == 0
+
+
+def test_an_empty_name_is_refused_instead_of_checking_the_current_folder(capsys):
+    assert main([""]) == 2
+    out, err = capsys.readouterr()
+    assert "the file or folder name is empty" in err
+    assert out == ""
